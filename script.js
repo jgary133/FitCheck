@@ -63,4 +63,68 @@ checkButton.addEventListener("click", function()
 
     console.log("Object dimensions:", objectWidth, objectHeight, objectDepth);
     console.log("Available space:", spaceWidth, spaceHeight, spaceDepth);
+
+    //Generate all possible object orientations
+    const orientations = getOrientations (
+        objectWidth,
+        objectHeight,
+        objectDepth
+    );
+    console.log("Possible orientations:", orientations);
+
+    //Find an orientation that fits
+    const fittingOrientation =
+    orientations.find(orientation =>
+        fitInSpace(
+            orientation,
+            spaceWidth,
+            spaceHeight,
+            spaceDepth,
+        )
+    );
+    console.log("Fitting orientation:", fittingOrientation);
+
+    //Display calculation result
+    if (fittingOrientation) {
+
+        //Calculate remaining space
+        const remainingWidth = spaceWidth -
+        fittingOrientation[0];
+        const remainingHeight = spaceHeight -
+        fittingOrientation[1];
+        const remainingDepth = spaceDepth -
+        fittingOrientation[2];
+        
+        resultDisplay.innerHTML = `
+        <p>The object fits!</p>
+        <p>Orientation:
+        ${fittingOrientation.join(" × ")}</p>
+        <p>Remaining space: ${remainingWidth} × ${remainingHeight} × ${remainingDepth}
+        ${unitSelect.value}</p>
+        `;
+    } else {
+        resultDisplay.innerHTML = `
+        <p>The object does not fit in the available space.</p>
+        `;
+    }
 });
+
+// GENERATE OBJECT ORIENTATIONS
+function getOrientations(width, height, depth) {
+    return [
+        [width, height, depth],
+        [width, depth, height],
+        [height, width, depth],
+        [height, depth, width],
+        [depth, width, height],
+        [depth, height, width]
+    ];
+}
+// CHECK ONE ORIENTATION
+function fitInSpace(orientation, spaceWidth, spaceHeight, spaceDepth) {
+    return (
+        orientation[0] <= spaceWidth &&
+        orientation[1] <= spaceHeight &&
+        orientation[2] <= spaceDepth
+    );
+}
